@@ -1,11 +1,11 @@
-# n8n Agent AI
+# Automata
 
-n8n Agent AI is an intelligent, autonomous agent designed to build, verify, and update [n8n](https://n8n.io/) workflows through natural language. 
+Automata is an intelligent, autonomous agent designed to build, verify, and update [n8n](https://n8n.io/) workflows through natural language. 
 
 Instead of manually dragging and dropping nodes, users can simply describe the automation they need (e.g., *"Create a workflow that fetches unread emails from Gmail and posts them to a Slack channel"*). The agent intelligently queries a vector database of n8n node documentation, generates the workflow JSON, verifies its syntax, self-corrects using an LLM Critic, and streams the entire process back to the user in real-time.
 
 <img width="1056" height="827" alt="agent-ui" src="https://github.com/user-attachments/assets/72f174d7-8183-4e61-a9e3-2f63bb376240" />
-*The n8n Agent AI streaming its internal thought process and generating workflows.*
+*Automata streaming its internal thought process and generating workflows.*
 
 <br>
 <br>
@@ -102,7 +102,7 @@ To run this project locally, you will need:
    ```
 
 4. **Access the Application:**
-   - **n8n Agent UI:** Open [http://localhost](http://localhost)
+   - **Automata UI:** Open [http://localhost](http://localhost)
    - **n8n Instance:** Open [http://localhost/n8n](http://localhost/n8n)
 
 ---
