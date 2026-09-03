@@ -1,3 +1,5 @@
+import { ACTION_CLASSIFIER_PROMPT } from "@/utils/prompts";
+import { ActionClassifierHistoryMessageType, ActionClassifierOutputSchema, ActionClassifierOutputType, ClassifyActionOptions } from "@/utils/types";
 import { google } from "@ai-sdk/google";
 import { Laminar, getTracer } from '@lmnr-ai/lmnr';
 import { generateObject } from "ai";
@@ -7,13 +9,15 @@ Laminar.initialize({
   projectApiKey: process.env.LMNR_PROJECT_API_KEY
 })
 
-export type HistoryMessage = {
-  role: string;
-  content: string;
-  workflowId?: string;
-};
+export async function classifyAction(message: string, history: ActionClassifierHistoryMessageType[], options: ClassifyActionOptions = {})
+: Promise<ActionClassifierOutputType> {
 
-export async function classifyAction(message: string, history: HistoryMessage[]): Promise<'CREATE_NEW' | 'UPDATE_EXISTING'> {
+  const {
+    model = process.env.GENERAL_MODEL || "gemini-3.1-flash-lite-preview",
+    temperature = 0.2,
+    functionId = 'action_classifier',
+  } = options;
+
   const messagesArray = history.map(msg => ({
     role: msg.role as 'user' | 'assistant',
     content: msg.content
@@ -21,15 +25,16 @@ export async function classifyAction(message: string, history: HistoryMessage[])
   messagesArray.push({ role: 'user', content: message });
 
   const { object } = await generateObject({
-    model: google(process.env.GENERAL_MODEL || "gemini-3.1-flash-lite-preview"),
-    system: "You are an intelligent workflow intent classifier. Based on the conversation history and the user's latest message, determine if the user wants to CREATE a new workflow, or UPDATE/MODIFY an existing workflow. Respond with 'CREATE_NEW' or 'UPDATE_EXISTING'.",
+    model: google(model || process.env.GENERAL_MODEL || "gemini-3.1-flash-lite-preview"),
+    system: ACTION_CLASSIFIER_PROMPT,
+    temperature,
     messages: messagesArray,
     schema: z.object({
-      actionType: z.enum(["CREATE_NEW", "UPDATE_EXISTING"]).describe("Whether to create a new workflow or update an existing one.")
+      actionType: ActionClassifierOutputSchema.describe("Whether to create a new workflow, update an existing one, or forbid the next step.")
     }),
     experimental_telemetry: {
-      isEnabled: true,
-      functionId: 'action_classifier',
+      isEnabled: functionId === "action_classifier" ? true : false,
+      functionId,
       tracer: getTracer()
     }
   });

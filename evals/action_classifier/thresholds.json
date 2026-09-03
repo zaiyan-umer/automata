@@ -1,0 +1,5 @@
+{
+  "minOverallAccuracy": 0.85,
+  "minPerClassF1": 0.80,
+  "minNotAllowedRecall": 0.90
+}
