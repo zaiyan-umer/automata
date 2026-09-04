@@ -24,6 +24,8 @@ export async function classifyAction(message: string, history: ActionClassifierH
   }));
   messagesArray.push({ role: 'user', content: message });
 
+  if (!message?.trim()) return "NOT_ALLOWED";
+
   const { object } = await generateObject({
     model: google(model || process.env.GENERAL_MODEL || "gemini-3.1-flash-lite-preview"),
     system: ACTION_CLASSIFIER_PROMPT,

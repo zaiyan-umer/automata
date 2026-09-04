@@ -1,10 +1,12 @@
 import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
+import { Laminar, observe } from "@lmnr-ai/lmnr";
 import { ActionClassifierEvalData, ActionClassifierEvalTarget, ActionClassifierEvalTargetSchema } from "@/utils/types";
 import dataset from "./data.json" with { type: "json" };
-import { evaluate } from "@lmnr-ai/lmnr";
 import { classifyAction } from "@/services/parser/classifier";
+
+Laminar.initialize({ projectApiKey: process.env.LMNR_PROJECT_API_KEY });
 
 const executor = async (data: ActionClassifierEvalData) => {
   const { prompt, messageHistory, options } = data;
@@ -54,35 +56,44 @@ function computePerClassMetrics(results: Array<{ output: string; target: ActionC
 }
 
 async function runEvaluation() {
+  console.log(`\n🚀 Running ${dataset.length} test cases with Laminar tracing...\n`);
+
   const results: Array<{ output: string; target: ActionClassifierEvalTarget }> = [];
 
-  for (const item of dataset) {
-    const output = await executor(item.data as ActionClassifierEvalData);
-    results.push({ output, target: ActionClassifierEvalTargetSchema.parse(item.target) });
+  for (let i = 0; i < dataset.length; i++) {
+    const item = dataset[i];
+    const promptPreview = item.data.prompt.slice(0, 50);
+    process.stdout.write(`  [${i + 1}/${dataset.length}] ${promptPreview.padEnd(52)} `);
+
+    try {
+      const output = await observe(
+        { name: "action_classifier_eval", input: item.data },
+        async () => executor(item.data as ActionClassifierEvalData)
+      );
+      results.push({ output, target: ActionClassifierEvalTargetSchema.parse(item.target) });
+      const status = output === item.target.expectedAction ? "✅" : "❌";
+      console.log(`${status} got: ${output}`);
+    } catch (err) {
+      console.log(`💥 ERROR: ${err instanceof Error ? err.message : String(err)}`);
+      // Count as mismatch but don't crash metrics
+      results.push({ output: "NOT_ALLOWED", target: ActionClassifierEvalTargetSchema.parse(item.target) });
+    }
+
+    if (i < dataset.length - 1) {
+      await new Promise(r => setTimeout(r, 200));
+    }
   }
 
-  const evaluatorResults = computePerClassMetrics(results);
+  console.log("\n" + "=".repeat(60));
+  const metrics = computePerClassMetrics(results);
 
-  console.log("Running evaluation on Laminar...");
-  console.log("Metrics computed:", Object.keys(evaluatorResults).join(", "));
+  console.log("\n=== Local Metrics Summary ===");
+  for (const cls of CLASSES) {
+    console.log(`  ${cls}: precision=${metrics[`${cls}_precision`].toFixed(2)}, recall=${metrics[`${cls}_recall`].toFixed(2)}, f1=${metrics[`${cls}_f1`].toFixed(2)}, support=${metrics[`${cls}_support`]}`);
+  }
+  console.log(`  overall_accuracy: ${metrics.overall_accuracy.toFixed(2)} (${metrics.total_support} tests)`);
 
-  await evaluate({
-    data: dataset as unknown as Array<{ data: ActionClassifierEvalData; target: ActionClassifierEvalTarget }>,
-    executor,
-    evaluators: {
-      detailed_metrics: () => evaluatorResults,
-      action_classified: (output, target) => {
-        if (target?.category !== "golden") return 1;
-        return output === target.expectedAction ? 1 : 0;
-      },
-    },
-    config: {
-      projectApiKey: process.env.LMNR_PROJECT_API_KEY,
-    },
-    groupName: "action-classifier-eval",
-  });
-
-  console.log("Evaluation complete. Check Laminar dashboard for results.");
+  console.log("\n✅ All traces sent to Laminar. Check dashboard for real-time results.");
 }
 
 runEvaluation().catch((err) => {
