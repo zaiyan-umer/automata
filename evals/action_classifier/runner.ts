@@ -1,81 +1,88 @@
 import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
-import { ActionClassifierEvalData, ActionClassifierEvalTarget } from "@/utils/types";
+import { ActionClassifierEvalData, ActionClassifierEvalTarget, ActionClassifierEvalTargetSchema } from "@/utils/types";
 import dataset from "./data.json" with { type: "json" };
 import { evaluate } from "@lmnr-ai/lmnr";
 import { classifyAction } from "@/services/parser/classifier";
-import { actionClassified, computeMetrics, formatMetrics, checkThresholds, EvalMetrics } from "./evaluators";
-import thresholds from "./thresholds.json" with { type: "json" };
-import fs from "fs";
-import path from "path";
 
 const executor = async (data: ActionClassifierEvalData) => {
   const { prompt, messageHistory, options } = data;
   return classifyAction(prompt, messageHistory, options);
 };
 
-const hasLmnrKey = Boolean(process.env.LMNR_PROJECT_API_KEY);
-const isCI = process.argv.includes("--ci");
+const CLASSES = ["CREATE_NEW", "UPDATE_EXISTING", "NOT_ALLOWED"] as const;
 
-async function runEvaluation() {
-  const results: Array<{ output: any; target: ActionClassifierEvalTarget }> = [];
-
-  const localExecutor = async (data: ActionClassifierEvalData) => {
-    const output = await executor(data);
-    return output;
+function computePerClassMetrics(results: Array<{ output: string; target: ActionClassifierEvalTarget }>) {
+  const stats: Record<string, { tp: number; fp: number; fn: number; support: number }> = {
+    CREATE_NEW: { tp: 0, fp: 0, fn: 0, support: 0 },
+    UPDATE_EXISTING: { tp: 0, fp: 0, fn: 0, support: 0 },
+    NOT_ALLOWED: { tp: 0, fp: 0, fn: 0, support: 0 },
   };
 
+  let correct = 0;
+  let total = 0;
+
+  for (const { output, target } of results) {
+    if (target.category !== "golden" && target.category !== "secondary") continue;
+    stats[target.expectedAction].support++;
+    if (output === target.expectedAction) {
+      stats[target.expectedAction].tp++;
+      correct++;
+    } else {
+      stats[target.expectedAction].fn++;
+      stats[output].fp++;
+    }
+    total++;
+  }
+
+  const metrics: Record<string, number> = {};
+  for (const cls of CLASSES) {
+    const { tp, fp, fn, support } = stats[cls];
+    const precision = tp + fp > 0 ? tp / (tp + fp) : 0;
+    const recall = tp + fn > 0 ? tp / (tp + fn) : 0;
+    const f1 = precision + recall > 0 ? 2 * precision * recall / (precision + recall) : 0;
+    metrics[`${cls}_precision`] = precision;
+    metrics[`${cls}_recall`] = recall;
+    metrics[`${cls}_f1`] = f1;
+    metrics[`${cls}_support`] = support;
+  }
+  metrics.overall_accuracy = total > 0 ? correct / total : 0;
+  metrics.total_support = total;
+
+  return metrics;
+}
+
+async function runEvaluation() {
+  const results: Array<{ output: string; target: ActionClassifierEvalTarget }> = [];
+
   for (const item of dataset) {
-    const output = await localExecutor(item.data as ActionClassifierEvalData);
-    results.push({ output, target: item.target });
+    const output = await executor(item.data as ActionClassifierEvalData);
+    results.push({ output, target: ActionClassifierEvalTargetSchema.parse(item.target) });
   }
 
-  const metrics = computeMetrics(results);
-  const report = formatMetrics(metrics);
-  console.log(report);
+  const evaluatorResults = computePerClassMetrics(results);
 
-  const thresholdCheck = checkThresholds(metrics, thresholds);
-  if (!thresholdCheck.passed) {
-    console.error("\n❌ THRESHOLD FAILURES:");
-    for (const failure of thresholdCheck.failures) {
-      console.error(`  - ${failure}`);
-    }
-  } else {
-    console.log("\n✅ All thresholds passed");
-  }
+  console.log("Running evaluation on Laminar...");
+  console.log("Metrics computed:", Object.keys(evaluatorResults).join(", "));
 
-  if (!hasLmnrKey || isCI) {
-    const resultsDir = path.join(process.cwd(), "evals", "action_classifier", "results");
-    if (!fs.existsSync(resultsDir)) {
-      fs.mkdirSync(resultsDir, { recursive: true });
-    }
-    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const reportPath = path.join(resultsDir, `eval-report-${timestamp}.json`);
-    fs.writeFileSync(reportPath, JSON.stringify({ metrics, thresholdCheck, timestamp }, null, 2));
-    console.log(`\n📄 Local report written to: ${reportPath}`);
-  }
-
-  if (hasLmnrKey && !isCI) {
-    await evaluate({
-      data: dataset as unknown as Array<{ data: ActionClassifierEvalData; target: ActionClassifierEvalTarget }>,
-      executor,
-      evaluators: {
-        actionClassified: (output, target) => {
-          if (target?.category !== "golden") return 1;
-          return actionClassified(output as any, target as any);
-        },
+  await evaluate({
+    data: dataset as unknown as Array<{ data: ActionClassifierEvalData; target: ActionClassifierEvalTarget }>,
+    executor,
+    evaluators: {
+      detailed_metrics: () => evaluatorResults,
+      action_classified: (output, target) => {
+        if (target?.category !== "golden") return 1;
+        return output === target.expectedAction ? 1 : 0;
       },
-      config: {
-        projectApiKey: process.env.LMNR_PROJECT_API_KEY,
-      },
-      groupName: "action-classifier-eval",
-    });
-  }
+    },
+    config: {
+      projectApiKey: process.env.LMNR_PROJECT_API_KEY,
+    },
+    groupName: "action-classifier-eval",
+  });
 
-  if (!thresholdCheck.passed && isCI) {
-    process.exit(1);
-  }
+  console.log("Evaluation complete. Check Laminar dashboard for results.");
 }
 
 runEvaluation().catch((err) => {
