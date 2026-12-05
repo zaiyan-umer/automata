@@ -45,6 +45,12 @@ Deeply integrated with **Laminar AI**, every step of the agent's pipeline—from
 - **ORM:** Drizzle ORM
 - **Observability:** Laminar AI
 
+## Documentation
+
+- [Project context](docs/CONTEXT.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Project memory](docs/MEMORY.md)
+
 ---
 
 ## Prerequisites

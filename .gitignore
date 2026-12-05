@@ -44,7 +44,5 @@ next-env.d.ts
 debug-workflow.json
 n8n_data
 
-
-*.md
-!/README.md
+docs/MEMORY.md
 
