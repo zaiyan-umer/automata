@@ -5,8 +5,9 @@ import { Laminar, observe } from "@lmnr-ai/lmnr";
 import { ActionClassifierEvalData, ActionClassifierEvalTarget, ActionClassifierEvalTargetSchema } from "@/lib/types";
 import dataset from "./data.json" with { type: "json" };
 import { classifyAction } from "@/services/pipeline/classifier";
+import { initializeLaminar } from "@/lib/observability";
 
-Laminar.initialize({ projectApiKey: process.env.LMNR_PROJECT_API_KEY });
+initializeLaminar();
 
 const executor = async (data: ActionClassifierEvalData) => {
   const { prompt, messageHistory, options } = data;

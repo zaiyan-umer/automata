@@ -6,9 +6,6 @@ RUN npm ci
 
 COPY . .
 
-ARG LMNR_PROJECT_API_KEY=xyz
-ENV LMNR_PROJECT_API_KEY=$LMNR_PROJECT_API_KEY
-
 RUN npm run build
 
 
