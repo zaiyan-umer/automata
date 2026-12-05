@@ -2,7 +2,7 @@ import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
 import { classifyAction } from "@/services/pipeline/classifier";
-import { ClassifierEvalDatasetSchema } from "@/lib/types";
+import { ActionClassifierHistoryMessageType, ClassifierEvalDatasetSchema } from "@/lib/types";
 import dataset from "./data.json" with { type: "json" };
 
 const { config, data } = ClassifierEvalDatasetSchema.parse(dataset);
@@ -18,7 +18,7 @@ async function main() {
       role: m.role as "user" | "assistant",
       content: m.content,
       workflowId: m.workflowId
-    }));
+    }) as ActionClassifierHistoryMessageType);
 
     let output: string;
     try {
@@ -28,8 +28,9 @@ async function main() {
         { model, temperature, enableTelemetry }
       );
     } catch (err) {
-      console.log(`💥 ERROR: ${err instanceof Error ? err.message : String(err)}`);
-      output = "NOT_ALLOWED";
+      const errMsg = err instanceof Error ? err.message : String(err)
+      console.log(`💥 ERROR: ${errMsg}`);
+      output = errMsg;
       errors++;
     }
     
