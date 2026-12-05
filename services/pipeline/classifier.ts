@@ -26,8 +26,8 @@ export async function classifyAction(message: string, history: ActionClassifierH
 
   if (!message?.trim()) {
     return {
-      actionType: "NOT_ALLOWED",
-      reason: "Please describe an n8n workflow you want to create or update."
+      actionType: "NEED_CLARIFICATION",
+      reason: "What would you like the workflow to do?"
     };
   }
 
@@ -51,5 +51,16 @@ export async function classifyAction(message: string, history: ActionClassifierH
   if (res.output === undefined) {
     throw new Error("Classifier returned no structured output");
   }
+
+  const hasWorkflowToUpdate = history.some(
+    (item) => item.role === 'assistant' && Boolean(item.workflowId?.trim())
+  );
+  if (res.output.actionType === 'UPDATE_EXISTING' && !hasWorkflowToUpdate) {
+    return {
+      actionType: 'NEED_CLARIFICATION',
+      reason: "I can't identify a workflow to update from this conversation. Which workflow do you mean?"
+    };
+  }
+
   return res.output;
 }

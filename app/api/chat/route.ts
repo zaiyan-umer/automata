@@ -44,6 +44,21 @@ export async function POST(req: Request) {
           const classification = await classifyAction(message, history);
           const { actionType } = classification;
 
+          if (actionType === 'NEED_CLARIFICATION') {
+            if (conversation_id) {
+              await insertMessage({
+                conversationId: conversation_id,
+                role: 'assistant',
+                content: classification.reason
+              });
+            }
+            sendEvent('message', {
+              role: 'assistant',
+              content: classification.reason
+            });
+            return;
+          }
+
           if (actionType === 'NOT_ALLOWED') {
             sendEvent('error', { error: classification.reason });
             return;
