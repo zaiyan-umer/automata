@@ -4,7 +4,7 @@
     "temperature": 0,
     "threshold": 0.85,
     "functionId": "action_classifier",
-    "enableTelemetry": false
+    "enableTelemetry": true
   },
   "data": [
     {
