@@ -1,13 +1,12 @@
-import { ACTION_CLASSIFIER_PROMPT } from "@/utils/prompts";
-import { ActionClassifierHistoryMessageType, ActionClassifierOutputSchema, ActionClassifierOutputType, ClassifyActionOptions } from "@/utils/types";
+import { ACTION_CLASSIFIER_PROMPT } from "@/lib/prompts";
+import { ActionClassifierHistoryMessageType, ActionClassifierOutputSchema, ActionClassifierOutputType, ClassifyActionOptions } from "@/lib/types";
 import { google } from "@ai-sdk/google";
-import { Laminar, getTracer } from '@lmnr-ai/lmnr';
+import { getTracer } from '@lmnr-ai/lmnr';
 import { generateObject } from "ai";
 import { z } from "zod";
+import { initializeLaminar } from "@/lib/observability";
 
-Laminar.initialize({
-  projectApiKey: process.env.LMNR_PROJECT_API_KEY
-})
+initializeLaminar();
 
 export async function classifyAction(message: string, history: ActionClassifierHistoryMessageType[], options: ClassifyActionOptions = {})
 : Promise<ActionClassifierOutputType> {

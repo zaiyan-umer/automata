@@ -1,4 +1,4 @@
-import { ActionClassifierEvalTarget, ActionClassifierOutputType } from "@/utils/types";
+import { ActionClassifierEvalTarget, ActionClassifierOutputType } from "@/lib/types";
 
 export interface PerClassMetrics {
   precision: number;

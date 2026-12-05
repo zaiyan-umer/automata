@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { verifyToken } from "@/utils/auth";
-import { createConversation } from "@/services/dal/conversations.dal";
+import { verifyToken } from "@/lib/auth";
+import { createConversation } from "@/services/data/conversations.dal";
 
 export async function POST(req: NextRequest) {
   try {

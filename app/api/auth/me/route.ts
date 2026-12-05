@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { verifyToken } from '../../../../utils/auth';
-import { getUserById } from '../../../../services/dal/users.dal';
+import { verifyToken } from '../../../../lib/auth';
+import { getUserById } from '../../../../services/data/users.dal';
 
 export async function GET() {
   try {

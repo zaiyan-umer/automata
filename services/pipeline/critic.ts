@@ -1,7 +1,7 @@
 import { google } from "@ai-sdk/google";
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import { LLM_CRITIC_PROMPT } from "../../utils/prompts";
+import { LLM_CRITIC_PROMPT } from "@/lib/prompts";
 import { getTracer } from '@lmnr-ai/lmnr';
 
 export async function verifyWithCritic(intent: string, originalQuery: string, predictedNodes: string[], workflowJson: any, originalIntent?: string) {

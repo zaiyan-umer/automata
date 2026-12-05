@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getConversationsByUserId } from "../../../../../services/dal/conversations.dal";
+import { getConversationsByUserId } from "@/services/data/conversations.dal";
 
 export async function GET(
   req: NextRequest,

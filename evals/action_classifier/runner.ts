@@ -2,9 +2,9 @@ import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
 import { Laminar, observe } from "@lmnr-ai/lmnr";
-import { ActionClassifierEvalData, ActionClassifierEvalTarget, ActionClassifierEvalTargetSchema } from "@/utils/types";
+import { ActionClassifierEvalData, ActionClassifierEvalTarget, ActionClassifierEvalTargetSchema } from "@/lib/types";
 import dataset from "./data.json" with { type: "json" };
-import { classifyAction } from "@/services/parser/classifier";
+import { classifyAction } from "@/services/pipeline/classifier";
 
 Laminar.initialize({ projectApiKey: process.env.LMNR_PROJECT_API_KEY });
 

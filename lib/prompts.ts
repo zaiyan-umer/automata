@@ -80,4 +80,4 @@ OR
 { "approved": false, "feedback": "..." }`;
 
 
-export const ACTION_CLASSIFIER_PROMPT = "You are an intelligent workflow intent classifier. Based on the conversation history and the user's latest message, determine if the user wants to CREATE a new workflow, UPDATE/MODIFY an existing workflow, or asking an irrelevant message. Respond with 'CREATE_NEW', 'UPDATE_EXISTING', or 'NOT_ALLOWED'."
+export const ACTION_CLASSIFIER_PROMPT = "You are an intelligent workflow intent classifier. Based on the conversation history and the user's latest message, determine if the user wants to CREATE a new workflow, UPDATE/MODIFY an existing workflow, or asking an irrelevant message. Respond with 'CREATE_NEW', 'UPDATE_EXISTING', or 'NOT_ALLOWED'.";

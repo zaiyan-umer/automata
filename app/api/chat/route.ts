@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { insertMessage } from '../../../services/dal/messages.dal';
+import { insertMessage } from '../../../services/data/messages.dal';
 import { handleCreate } from '../../../services/handlers/create';
 import { handleUpdate } from '../../../services/handlers/update';
-import { classifyAction } from '../../../services/parser/classifier';
-import { parseIntent } from '../../../services/parser/intent';
-import { buildConversationHistory } from '../../../utils/history';
+import { classifyAction } from '../../../services/pipeline/classifier';
+import { parseIntent } from '../../../services/pipeline/intent';
+import { buildConversationHistory } from '../../../lib/history';
 
 
 
@@ -42,6 +42,11 @@ export async function POST(req: Request) {
 
           sendEvent('thinking', { message: 'Analyzing request and history...' });
           const actionType = await classifyAction(message, history);
+
+          if (actionType === 'NOT_ALLOWED') {
+            sendEvent('error', { error: 'This request is not allowed. Please ask about creating or updating n8n workflows.' });
+            return;
+          }
 
           sendEvent('thinking', { message: `Determined action: ${actionType.replace('_', ' ')}. Parsing required nodes...` });
           let { intent, predictedNodes, suggestedName } = await parseIntent(

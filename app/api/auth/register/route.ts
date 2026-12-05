@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { checkExistingUser, insertUser } from '../../../../services/dal/users.dal';
-import { hashPassword } from '../../../../utils/auth';
+import { checkExistingUser, insertUser } from '../../../../services/data/users.dal';
+import { hashPassword } from '../../../../lib/auth';
 
 export async function POST(req: Request) {
   try {

@@ -1,15 +1,14 @@
 import { google } from "@ai-sdk/google";
-import { Laminar, getTracer } from '@lmnr-ai/lmnr';
+import { getTracer } from '@lmnr-ai/lmnr';
 import { generateObject, ModelMessage } from "ai";
 import { z } from "zod";
-import { INTENT_PARSER_PROMPT_CREATE, INTENT_PARSER_PROMPT_UPDATE } from "../../utils/prompts";
-import { HistoryMessage } from "./classifier";
+import { INTENT_PARSER_PROMPT_CREATE, INTENT_PARSER_PROMPT_UPDATE } from "@/lib/prompts";
+import { ActionClassifierHistoryMessageType } from "@/lib/types";
+import { initializeLaminar } from "@/lib/observability";
 
-Laminar.initialize({
-  projectApiKey: process.env.LMNR_PROJECT_API_KEY
-})
+initializeLaminar();
 
-export async function parseIntent(userQuery: string, history: HistoryMessage[] = [],
+export async function parseIntent(userQuery: string, history: ActionClassifierHistoryMessageType[] = [],
   actionType: 'CREATE_NEW' | 'UPDATE_EXISTING' = 'CREATE_NEW') {
   const { object } = await generateObject({
     model: google(process.env.GENERAL_MODEL || "gemini-3.1-flash-lite-preview"),

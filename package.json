@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "eval:action-classifier": "tsx evals/action_classifier/runner.ts"
+    "eval:action-classifier": "tsx evals/action_classifier/runner.ts",
+    "db:ingest": "tsx scripts/ingestion/run.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.81",

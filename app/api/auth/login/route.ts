@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { checkExistingUser } from '../../../../services/dal/users.dal';
-import { compareHash, generateToken } from '../../../../utils/auth';
+import { checkExistingUser } from '../../../../services/data/users.dal';
+import { compareHash, generateToken } from '../../../../lib/auth';
 
 export async function POST(req: Request) {
   try {

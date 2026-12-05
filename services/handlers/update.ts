@@ -1,10 +1,10 @@
-import { insertMessage } from '../dal/messages.dal';
-import { sanitizeNodeIds } from '@/utils/sanitize';
-import { verifySyntax } from '../verification/syntax';
-import { verifyWithCritic } from '../verification/llm-critic';
-import { parseIntent } from '../parser/intent';
-import { generateWorkflow } from '../generator/workflow';
-import { retrieveContext } from '../vector-store/retriever';
+import { insertMessage } from '../data/messages.dal';
+import { sanitizeNodeIds } from '@/lib/sanitize';
+import { verifySyntax } from '../pipeline/syntax';
+import { verifyWithCritic } from '../pipeline/critic';
+import { parseIntent } from '../pipeline/intent';
+import { generateWorkflow } from '../pipeline/generator';
+import { retrieveContext } from '../pipeline/retriever';
 import { deployWorkflow, fetchWorkflowFromN8n } from '../deployment/deploy';
 
 export async function handleUpdate({

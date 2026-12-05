@@ -1,11 +1,11 @@
-import { retrieveContext } from '../vector-store/retriever';
-import { generateWorkflow } from '../generator/workflow';
-import { sanitizeNodeIds } from '../../utils/sanitize';
-import { verifySyntax } from '../verification/syntax';
-import { verifyWithCritic } from '../verification/llm-critic';
-import { parseIntent } from '../parser/intent';
+import { retrieveContext } from '../pipeline/retriever';
+import { generateWorkflow } from '../pipeline/generator';
+import { sanitizeNodeIds } from '@/lib/sanitize';
+import { verifySyntax } from '../pipeline/syntax';
+import { verifyWithCritic } from '../pipeline/critic';
+import { parseIntent } from '../pipeline/intent';
 import { deployWorkflow } from '../deployment/deploy';
-import { insertMessage } from '../dal/messages.dal';
+import { insertMessage } from '../data/messages.dal';
 
 export async function handleCreate({ 
   message, 
