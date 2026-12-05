@@ -16,6 +16,7 @@ export async function classifyAction(message: string, history: ActionClassifierH
     model = MODEL_DEFAULTS.GENERAL,
     temperature = 0.2,
     functionId = 'action_classifier',
+    enableTelemetry = true,
   } = options;
 
   const messagesArray = history.map(msg => ({
@@ -35,7 +36,7 @@ export async function classifyAction(message: string, history: ActionClassifierH
       actionType: ActionClassifierOutputSchema.describe("Whether to create a new workflow, update an existing one, or forbid the next step.")
     }),
     experimental_telemetry: {
-      isEnabled: functionId === "action_classifier" ? true : false,
+      isEnabled: enableTelemetry,
       functionId,
       tracer: getTracer()
     }

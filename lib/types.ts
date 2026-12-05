@@ -5,6 +5,7 @@ export const EvalDataCategories = z.enum(["golden", "secondary", "negative"])
 export const ActionClassifierOutputSchema = z.enum(['CREATE_NEW', 'UPDATE_EXISTING', 'NOT_ALLOWED'])
 export type ActionClassifierOutputType = z.infer<typeof ActionClassifierOutputSchema>
 
+
 export const ActionClassifierHstoryMessageSchema = z.object({
   role: z.enum(['user', 'assistant']),
   content: z.string().describe("The message content"),
@@ -12,22 +13,39 @@ export const ActionClassifierHstoryMessageSchema = z.object({
 })
 export type ActionClassifierHistoryMessageType = z.infer<typeof ActionClassifierHstoryMessageSchema>
 
+
 export const ActionClassifierOptions = z.object({
   model: z.string().optional(),
   temperature: z.number().optional(),
-  functionId: z.string().optional()
+  functionId: z.string().optional(),
+  enableTelemetry: z.boolean().optional()
 })
 export type ClassifyActionOptions = z.infer<typeof ActionClassifierOptions>
 
-export const ActionClassifierEvalDataSchema = z.object({
-  prompt: z.string("The last user message"),
-  messageHistory: z.array(ActionClassifierHstoryMessageSchema),
-  options: ActionClassifierOptions
-})
-export type ActionClassifierEvalData = z.infer<typeof ActionClassifierEvalDataSchema>
+
+export const ClassifierEvalConfigSchema = ActionClassifierOptions
+  .extend({ threshold: z.number() })
+  .required();
+export type ClassifierEvalConfig = z.infer<typeof ClassifierEvalConfigSchema>
+
 
 export const ActionClassifierEvalTargetSchema = z.object({
   expectedAction: ActionClassifierOutputSchema,
   category: EvalDataCategories
 })
 export type ActionClassifierEvalTarget = z.infer<typeof ActionClassifierEvalTargetSchema>
+
+
+export const ClassifierTestCaseSchema = z.object({
+  prompt: z.string(),
+  messageHistory: z.array(ActionClassifierHstoryMessageSchema),
+  target: ActionClassifierEvalTargetSchema,
+});
+export type ClassifierTestCase = z.infer<typeof ClassifierTestCaseSchema>
+
+
+export const ClassifierEvalDatasetSchema = z.object({
+  config: ClassifierEvalConfigSchema,
+  data: z.array(ClassifierTestCaseSchema),
+});
+export type ClassifierEvalDataset = z.infer<typeof ClassifierEvalDatasetSchema>
