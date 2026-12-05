@@ -7,9 +7,6 @@ import { parseIntent } from '../../../services/pipeline/intent';
 import { buildConversationHistory } from '../../../lib/history';
 import { validateRequiredEnv } from '@/lib/config';
 
-
-
-
 export async function POST(req: Request) {
   try {
     validateRequiredEnv();
@@ -44,15 +41,16 @@ export async function POST(req: Request) {
           }
 
           sendEvent('thinking', { message: 'Analyzing request and history...' });
-          const actionType = await classifyAction(message, history);
+          const classification = await classifyAction(message, history);
+          const { actionType } = classification;
 
           if (actionType === 'NOT_ALLOWED') {
-            sendEvent('error', { error: 'This request is not allowed. Please ask about creating or updating n8n workflows.' });
+            sendEvent('error', { error: classification.reason });
             return;
           }
 
           sendEvent('thinking', { message: `Determined action: ${actionType.replace('_', ' ')}. Parsing required nodes...` });
-          let { intent, predictedNodes, suggestedName } = await parseIntent(
+          const { intent, predictedNodes, suggestedName } = await parseIntent(
             message,
             actionType === 'UPDATE_EXISTING' ? history : [],
             actionType

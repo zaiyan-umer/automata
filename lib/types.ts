@@ -2,7 +2,15 @@ import {z} from 'zod'
 
 export const EvalDataCategories = z.enum(["golden", "secondary", "negative"])
 
-export const ActionClassifierOutputSchema = z.enum(['CREATE_NEW', 'UPDATE_EXISTING', 'NOT_ALLOWED'])
+export const ActionClassifierActionSchema = z.enum(['CREATE_NEW', 'UPDATE_EXISTING', 'NOT_ALLOWED'])
+
+export const ActionClassifierOutputSchema = z.object({
+  actionType: ActionClassifierActionSchema,
+  reason: z.string()
+    .min(1)
+    .max(240)
+    .describe("A concise, user-facing explanation of the classification.")
+})
 export type ActionClassifierOutputType = z.infer<typeof ActionClassifierOutputSchema>
 
 
@@ -30,7 +38,7 @@ export type ClassifierEvalConfig = z.infer<typeof ClassifierEvalConfigSchema>
 
 
 export const ActionClassifierEvalTargetSchema = z.object({
-  expectedAction: ActionClassifierOutputSchema,
+  expectedAction: ActionClassifierActionSchema,
   category: EvalDataCategories
 })
 export type ActionClassifierEvalTarget = z.infer<typeof ActionClassifierEvalTargetSchema>

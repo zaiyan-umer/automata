@@ -24,17 +24,22 @@ export async function classifyAction(message: string, history: ActionClassifierH
   }));
   messagesArray.push({ role: 'user', content: message });
 
-  if (!message?.trim()) return "NOT_ALLOWED";
+  if (!message?.trim()) {
+    return {
+      actionType: "NOT_ALLOWED",
+      reason: "Please describe an n8n workflow you want to create or update."
+    };
+  }
 
   const res  = await generateText({
     model: google(model || MODEL_DEFAULTS.GENERAL),
     system: ACTION_CLASSIFIER_PROMPT,
     temperature,
     messages: messagesArray,
-    output: Output.choice({
+    output: Output.object({
       name: "action_classifier",
-      options: ActionClassifierOutputSchema.options,
-      description: "Whether to create a new workflow, update an existing one, or forbid the next step.",
+      schema: ActionClassifierOutputSchema,
+      description: "Classify the request and provide a concise user-facing reason.",
     }),
     experimental_telemetry: {
       isEnabled: enableTelemetry,

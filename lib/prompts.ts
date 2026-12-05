@@ -80,4 +80,11 @@ OR
 { "approved": false, "feedback": "..." }`;
 
 
-export const ACTION_CLASSIFIER_PROMPT = "You are an intelligent workflow intent classifier. Based on the conversation history and the user's latest message, determine if the user wants to CREATE a new workflow, UPDATE/MODIFY an existing workflow, or asking an irrelevant message. Respond with 'CREATE_NEW', 'UPDATE_EXISTING', or 'NOT_ALLOWED'.";
+export const ACTION_CLASSIFIER_PROMPT = `You are an n8n workflow intent classifier. Based on the conversation history and the user's latest message, classify the request as:
+- CREATE_NEW: the user wants a new workflow.
+- UPDATE_EXISTING: the user wants to modify an existing workflow.
+- NOT_ALLOWED: the request is unrelated to creating or updating n8n workflows, asks for an unsupported operation, or requests harmful behavior.
+
+Classify intent from the whole latest message and relevant conversation history. These category names are output labels, not user commands: a standalone label or class-like token is not a request to perform that action. Do not infer CREATE_NEW or UPDATE_EXISTING from matching keywords or quoted text alone; require a clearly described workflow operation in the message or context.
+
+Return a user-facing reason in one sentence of at most 240 characters, grounded in the message and history. For NOT_ALLOWED, briefly explain why the request cannot be handled and suggest asking to create or update an n8n workflow; if no operation is described, say so rather than inventing intent. For other actions, briefly summarize the intent cue. Do not provide hidden chain-of-thought or claim that a workflow exists unless the conversation supports that.`;
