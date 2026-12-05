@@ -44,11 +44,7 @@ next-env.d.ts
 debug-workflow.json
 n8n_data
 
-AGENTS.md
-CLAUDE.md
-GEMINI.md
-ARCHITECTURE.md
-DESIGN.md
-CONTEXT.md
-MEMORY.md
+
+*.md
+!/README.md
 
