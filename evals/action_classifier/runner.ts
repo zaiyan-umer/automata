@@ -1,7 +1,6 @@
 import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
-import { classifyAction } from "@/services/pipeline/classifier";
 import { ActionClassifierHistoryMessageType, ClassifierEvalDatasetSchema } from "@/lib/types";
 import dataset from "./data.json" with { type: "json" };
 
@@ -9,6 +8,7 @@ const { config, data } = ClassifierEvalDatasetSchema.parse(dataset);
 const { model, temperature, threshold, enableTelemetry } = config;
 
 async function main() {
+  const { classifyAction } = await import("@/services/pipeline/classifier");
   let correct = 0;
   let total = 0;
   let errors = 0;
