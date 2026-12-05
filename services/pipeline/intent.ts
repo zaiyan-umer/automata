@@ -5,13 +5,14 @@ import { z } from "zod";
 import { INTENT_PARSER_PROMPT_CREATE, INTENT_PARSER_PROMPT_UPDATE } from "@/lib/prompts";
 import { ActionClassifierHistoryMessageType } from "@/lib/types";
 import { initializeLaminar } from "@/lib/observability";
+import { MODEL_DEFAULTS } from '@/lib/config';
 
 initializeLaminar();
 
 export async function parseIntent(userQuery: string, history: ActionClassifierHistoryMessageType[] = [],
   actionType: 'CREATE_NEW' | 'UPDATE_EXISTING' = 'CREATE_NEW') {
   const { object } = await generateObject({
-    model: google(process.env.GENERAL_MODEL || "gemini-3.1-flash-lite-preview"),
+    model: google(MODEL_DEFAULTS.GENERAL),
     system: actionType === 'UPDATE_EXISTING'
       ? INTENT_PARSER_PROMPT_UPDATE
       : INTENT_PARSER_PROMPT_CREATE,

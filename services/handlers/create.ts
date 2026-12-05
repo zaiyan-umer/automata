@@ -6,6 +6,7 @@ import { verifyWithCritic } from '../pipeline/critic';
 import { parseIntent } from '../pipeline/intent';
 import { deployWorkflow } from '../deployment/deploy';
 import { insertMessage } from '../data/messages.dal';
+import { env } from '@/lib/config';
 
 export async function handleCreate({ 
   message, 
@@ -106,7 +107,7 @@ export async function handleCreate({
     return;
   }
 
-  if (process.env.NODE_ENV === 'development') {
+  if (env.NODE_ENV === 'development') {
     require('fs').writeFileSync('debug-workflow.json', JSON.stringify(finalWorkflow, null, 2));
   }
 

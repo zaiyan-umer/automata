@@ -5,11 +5,14 @@ import { handleUpdate } from '../../../services/handlers/update';
 import { classifyAction } from '../../../services/pipeline/classifier';
 import { parseIntent } from '../../../services/pipeline/intent';
 import { buildConversationHistory } from '../../../lib/history';
+import { validateRequiredEnv } from '@/lib/config';
+
 
 
 
 export async function POST(req: Request) {
   try {
+    validateRequiredEnv();
     const body = await req.json();
     const { message, conversation_id } = body;
     

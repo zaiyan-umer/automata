@@ -3,6 +3,7 @@ import { nodeChunks } from "../../db/schema/node_chunks";
 import { cosineDistance, desc, gt, sql, and, eq } from "drizzle-orm";
 import { embed } from "ai";
 import { google } from "@ai-sdk/google";
+import { MODEL_DEFAULTS } from '@/lib/config';
 
 export type RetrievedChunk = {
   id: string;
@@ -30,7 +31,7 @@ export async function retrieveContext(
 
   // 1. Generate embedding for the query
   const { embedding } = await embed({
-    model: google.embeddingModel(process.env.TEXT_EMBEDDING_MODEL || "gemini-embedding-001"),
+    model: google.embeddingModel(MODEL_DEFAULTS.EMBEDDING),
     value: searchQuery,
   });
 

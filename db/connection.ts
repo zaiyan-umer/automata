@@ -3,6 +3,7 @@ loadEnvConfig(process.cwd());
 
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { env } from '@/lib/config';
 
 // Prevent multiple connection pools from being created in development during hot reloading.
 const globalForDb = globalThis as unknown as {
@@ -12,7 +13,7 @@ const globalForDb = globalThis as unknown as {
 export const pool =
   globalForDb.pool ??
   new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: env.DATABASE_URL,
     max: 20,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,

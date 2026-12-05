@@ -5,6 +5,7 @@ import { getTracer } from '@lmnr-ai/lmnr';
 import { generateObject } from "ai";
 import { z } from "zod";
 import { initializeLaminar } from "@/lib/observability";
+import { MODEL_DEFAULTS } from '@/lib/config';
 
 initializeLaminar();
 
@@ -12,7 +13,7 @@ export async function classifyAction(message: string, history: ActionClassifierH
 : Promise<ActionClassifierOutputType> {
 
   const {
-    model = process.env.GENERAL_MODEL || "gemini-3.1-flash-lite-preview",
+    model = MODEL_DEFAULTS.GENERAL,
     temperature = 0.2,
     functionId = 'action_classifier',
   } = options;
@@ -26,7 +27,7 @@ export async function classifyAction(message: string, history: ActionClassifierH
   if (!message?.trim()) return "NOT_ALLOWED";
 
   const { object } = await generateObject({
-    model: google(model || process.env.GENERAL_MODEL || "gemini-3.1-flash-lite-preview"),
+    model: google(model || MODEL_DEFAULTS.GENERAL),
     system: ACTION_CLASSIFIER_PROMPT,
     temperature,
     messages: messagesArray,

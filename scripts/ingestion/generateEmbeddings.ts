@@ -1,6 +1,7 @@
 import { google } from "@ai-sdk/google";
 import { embedMany } from "ai";
 import { EmbedChunk } from "./types";
+import { MODEL_DEFAULTS } from '@/lib/config';
 
 export interface EmbeddedChunk extends EmbedChunk {
   embedding: number[];
@@ -23,7 +24,7 @@ export async function generateChunksEmbeddings(
     try {
       // Generate embeddings in batch
       const { embeddings } = await embedMany({
-        model: google.embeddingModel(process.env.TEXT_EMBEDDING_MODEL || "gemini-embedding-001"),
+        model: google.embeddingModel(MODEL_DEFAULTS.EMBEDDING),
         values: texts,
       });
 

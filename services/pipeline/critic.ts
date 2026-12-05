@@ -3,6 +3,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { LLM_CRITIC_PROMPT } from "@/lib/prompts";
 import { getTracer } from '@lmnr-ai/lmnr';
+import { MODEL_DEFAULTS } from '@/lib/config';
 
 export async function verifyWithCritic(intent: string, originalQuery: string, predictedNodes: string[], workflowJson: any, originalIntent?: string) {
   let prompt = `
@@ -29,7 +30,7 @@ Review the workflow above. Does it perfectly solve the user's intent? Are there 
   `.trim();
 
   const { output } = await generateText({
-    model: google(process.env.CRITIC_MODEL || "gemini-2.5-flash"),
+    model: google(MODEL_DEFAULTS.CRITIC),
     system: LLM_CRITIC_PROMPT,
     prompt: prompt,
     output: Output.object({

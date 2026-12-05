@@ -1,8 +1,13 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { env, validateRequiredEnv } from '@/lib/config';
 
 const SALT_ROUNDS = 10;
-const JWT_SECRET = process.env.JWT_SECRET!;
+
+function getJwtSecret(): string {
+  validateRequiredEnv();
+  return env.JWT_SECRET!;
+}
 
 // --- HASHING UTILS ---
 
@@ -22,12 +27,12 @@ export interface TokenPayload {
 }
 
 export const generateToken = (payload: TokenPayload): string => {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '1d' });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: '1d' });
 };
 
 export const verifyToken = (token: string): TokenPayload | null => {
   try {
-    return jwt.verify(token, JWT_SECRET) as TokenPayload;
+    return jwt.verify(token, getJwtSecret()) as TokenPayload;
   } catch (err) {
     return null;
   }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { checkExistingUser } from '../../../../services/data/users.dal';
 import { compareHash, generateToken } from '../../../../lib/auth';
+import { env } from '@/lib/config';
 
 export async function POST(req: Request) {
   try {
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
     const cookieStore = await cookies();
     cookieStore.set('token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production' && isHttps,
+      secure: env.NODE_ENV === 'production' && isHttps,
       sameSite: 'lax',
       maxAge: 60 * 60 * 24 // 1 day in seconds
     });

@@ -1,8 +1,10 @@
 import axios from 'axios';
+import { env, validateRequiredEnv } from '@/lib/config';
 
 export async function deployWorkflow(workflowJson: any, workflowId?: string) {
-  const baseUrl = process.env.N8N_URL;
-  const apiKey = process.env.N8N_API_KEY;
+  validateRequiredEnv();
+  const baseUrl = env.N8N_URL;
+  const apiKey = env.N8N_API_KEY;
   const method = workflowId ? 'PUT' : 'POST';
 
   if (!baseUrl || !apiKey) {
@@ -40,8 +42,9 @@ export async function deployWorkflow(workflowJson: any, workflowId?: string) {
 }
 
 export async function fetchWorkflowFromN8n(workflowId: string) {
-  const baseUrl = process.env.N8N_URL;
-  const apiKey = process.env.N8N_API_KEY;
+  validateRequiredEnv();
+  const baseUrl = env.N8N_URL;
+  const apiKey = env.N8N_API_KEY;
 
   if (!baseUrl || !apiKey) {
     throw new Error('N8N_URL and N8N_API_KEY environment variables must be set.');

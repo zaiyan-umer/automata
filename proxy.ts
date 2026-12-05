@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
+import { env, validateRequiredEnv } from '@/lib/config';
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET
-);
+function getJwtSecret(): Uint8Array {
+  validateRequiredEnv();
+  return new TextEncoder().encode(env.JWT_SECRET!);
+}
 
 export async function proxy(req: NextRequest) {
   const token = req.cookies.get('token')?.value;
@@ -22,7 +24,7 @@ export async function proxy(req: NextRequest) {
   }
 
   try {
-    await jwtVerify(token, JWT_SECRET);
+    await jwtVerify(token, getJwtSecret());
     return NextResponse.next();
   } catch (error) {
     return handleUnauthorized();
