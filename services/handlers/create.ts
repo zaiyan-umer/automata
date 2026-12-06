@@ -68,7 +68,8 @@ export async function handleCreate({
       if (attempts < maxAttempts) {
         sendEvent('thinking', { message: `Reparsing intent with critic feedback...` });
         const reparsed = await parseIntent(
-          `${message}\n\nPrevious attempt failed. Critic feedback: ${criticCheck.feedback}`
+          `${message}\n\nPrevious attempt failed. Critic feedback: ${criticCheck.feedback}`,
+          'CREATE_NEW'
         );
         intent = reparsed.intent;
         predictedNodes = reparsed.predictedNodes;

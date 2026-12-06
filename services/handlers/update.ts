@@ -85,7 +85,7 @@ export async function handleUpdate({
 
       if (attempts < maxAttempts) {
         sendEvent('thinking', { message: `Reparsing intent with critic feedback...` });
-        const reparsed = await parseIntent(message, history, 'UPDATE_EXISTING');
+        const reparsed = await parseIntent(message, 'UPDATE_EXISTING', history);
         predictedNodes = reparsed.predictedNodes;
         contextChunks = await retrieveContext(reparsed.predictedNodes, reparsed.intent);
       }

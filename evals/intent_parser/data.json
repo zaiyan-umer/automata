@@ -1,0 +1,168 @@
+{
+  "config": {
+    "model": "gemini-3.1-flash-lite-preview",
+    "temperature": 0,
+    "minRecall": 0.85,
+    "functionId": "intent_parser",
+    "enableTelemetry": true
+  },
+  "data": [
+    {
+      "input": {
+        "prompt": "When a form is submitted, receive it through a webhook and append the submitted data as a new row in Google Sheets.",
+        "actionType": "CREATE_NEW",
+        "messageHistory": []
+      },
+      "target": {
+        "expected": {
+          "predictedNodes": ["Webhook", "Google Sheets"]
+        },
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "prompt": "Every weekday at 8 AM, read rows from Google Sheets and post a summary to Slack.",
+        "actionType": "CREATE_NEW",
+        "messageHistory": []
+      },
+      "target": {
+        "expected": {
+          "predictedNodes": ["Schedule Trigger", "Google Sheets", "Slack"]
+        },
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "prompt": "When a new email arrives in Gmail, use OpenAI to summarize it and save the summary as a Gmail draft.",
+        "actionType": "CREATE_NEW",
+        "messageHistory": []
+      },
+      "target": {
+        "expected": {
+          "predictedNodes": ["Gmail Trigger", "OpenAI", "Gmail"]
+        },
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "prompt": "When a webhook receives a new customer signup, create a Notion page containing the signup details.",
+        "actionType": "CREATE_NEW",
+        "messageHistory": []
+      },
+      "target": {
+        "expected": {
+          "predictedNodes": ["Webhook", "Notion"]
+        },
+        "category": "secondary"
+      }
+    },
+    {
+      "input": {
+        "prompt": "When a webhook receives a request, do not add integrations; just end the workflow.",
+        "actionType": "CREATE_NEW",
+        "messageHistory": []
+      },
+      "target": {
+        "expected": {
+          "predictedNodes": ["Webhook"]
+        },
+        "category": "negative"
+      }
+    },
+    {
+      "input": {
+        "prompt": "Also send a Slack message with the daily submissions.",
+        "actionType": "UPDATE_EXISTING",
+        "messageHistory": [
+          {
+            "role": "user",
+            "content": "Every weekday, read new submissions from Google Sheets."
+          },
+          {
+            "role": "assistant",
+            "content": "I created the weekday Google Sheets workflow.",
+            "workflowId": "wf-eval-001"
+          }
+        ]
+      },
+      "target": {
+        "expected": {
+          "predictedNodes": ["Schedule Trigger", "Google Sheets", "Slack"]
+        },
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "prompt": "Use OpenAI to summarize each new email and save the summary as a Gmail draft instead of sending a reply.",
+        "actionType": "UPDATE_EXISTING",
+        "messageHistory": [
+          {
+            "role": "user",
+            "content": "When a new email arrives in Gmail, summarize it and send a reply."
+          },
+          {
+            "role": "assistant",
+            "content": "I created a workflow that summarizes incoming Gmail messages and sends replies.",
+            "workflowId": "wf-eval-002"
+          }
+        ]
+      },
+      "target": {
+        "expected": {
+          "predictedNodes": ["Gmail Trigger", "OpenAI", "Gmail"]
+        },
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "prompt": "Update the matching Google Sheets row for each incoming webhook submission instead of appending a new row.",
+        "actionType": "UPDATE_EXISTING",
+        "messageHistory": [
+          {
+            "role": "user",
+            "content": "Receive each form submission through a webhook and append it as a new row in Google Sheets."
+          },
+          {
+            "role": "assistant",
+            "content": "I created a webhook workflow that appends form submissions to Google Sheets.",
+            "workflowId": "wf-eval-003"
+          }
+        ]
+      },
+      "target": {
+        "expected": {
+          "predictedNodes": ["Webhook", "Google Sheets"]
+        },
+        "category": "secondary"
+      }
+    },
+    {
+      "input": {
+        "prompt": "Remove the Slack notification step; keep the weekday schedule and Google Sheets summary unchanged.",
+        "actionType": "UPDATE_EXISTING",
+        "messageHistory": [
+          {
+            "role": "user",
+            "content": "Every weekday, read rows from Google Sheets and post a summary to Slack."
+          },
+          {
+            "role": "assistant",
+            "content": "I created the scheduled Google Sheets summary workflow with a Slack notification.",
+            "workflowId": "wf-eval-004"
+          }
+        ]
+      },
+      "target": {
+        "expected": {
+          "predictedNodes": ["Schedule Trigger", "Google Sheets"]
+        },
+        "category": "secondary"
+      }
+    }
+  ]
+}

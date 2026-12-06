@@ -34,6 +34,25 @@ export const ActionClassifierOptions = z.object({
 })
 export type ClassifyActionOptions = z.infer<typeof ActionClassifierOptions>
 
+
+export const IntentParserOptions = z.object({
+  model: z.string().optional(),
+  temperature: z.number().optional(),
+  functionId: z.string().optional(),
+  enableTelemetry: z.boolean().optional(),
+})
+export type IntentParserOptionsType = z.infer<typeof IntentParserOptions>
+
+export const IntentParserActionTypeSchema = z.enum(["CREATE_NEW", "UPDATE_EXISTING"]);
+export type IntentParserActionType = z.infer<typeof IntentParserActionTypeSchema>
+
+export const IntentParserOutputSchema = z.object({
+  intent: z.string().describe("Faithful restatement of ALL actions, services, conditions, and triggers explicitly mentioned by the user. Never compress or omit."),
+  predictedNodes: z.array(z.string()).describe("An array of standard n8n node names required for this workflow."),
+  suggestedName: z.string().describe("A short, descriptive name for the workflow based on the intent.")
+})
+
+
 export const RetrieverOptions = z.object({
   model: z.string().optional(),
   functionId: z.string().optional(),

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "eval:action-classifier": "tsx evals/action_classifier/runner.ts",
+    "eval:intent-parser": "tsx evals/intent_parser/runner.ts",
     "eval:retriever": "tsx evals/retrieval/runner.ts",
     "db:ingest": "tsx scripts/ingestion/run.ts"
   },
