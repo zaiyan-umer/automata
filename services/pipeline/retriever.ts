@@ -33,9 +33,9 @@ export async function retrieveContext(
   const {
     model = MODEL_DEFAULTS.EMBEDDING,
     functionId = "retriever",
-    enableTelemetry = true,
+    enableTelemetry = false,
     limit = 3,
-    similarityThreshold = 0.60,
+    similarityThreshold = 0.70,
   } = options;
 
   // Combine intent and predicted nodes for a semantic search query
