@@ -36,21 +36,27 @@ async function main() {
 			errors++;
 		}
 
-		const expectedNodes = item.target.expected.predictedNodes;
-		const missingNodes = expectedNodes.filter((node) => !predictedNodes.includes(node));
-		const matchedCount = expectedNodes.length - missingNodes.length;
+		const expectedNodeGroups = [
+			...item.target.expected.predictedNodes.map((node) => [node]),
+			...(item.target.expected.acceptableNodeAlternatives ?? []),
+		];
+		const missingNodeGroups = expectedNodeGroups.filter(
+			(group) => !group.some((node) => predictedNodes.includes(node)),
+		);
+		const matchedCount = expectedNodeGroups.length - missingNodeGroups.length;
 		matchedNodeCount += matchedCount;
-		expectedNodeCount += expectedNodes.length;
+		expectedNodeCount += expectedNodeGroups.length;
+		const formatNodeGroup = (group: string[]) =>
+			group.length === 1 ? group[0] : `one of (${group.join(", ")})`;
 
 		console.log(
-			`${missingNodes.length === 0 && errorMessage === undefined ? "✅" : "❌"} ` +
+			`${missingNodeGroups.length === 0 && errorMessage === undefined ? "✅" : "❌"} ` +
 			`[${item.target.category}] ${item.input.actionType}: ${item.input.prompt.slice(0, 60)}\n` +
-			`  Expected: ${expectedNodes.join(", ") || "none"}\n` +
+			`  Expected: ${expectedNodeGroups.map(formatNodeGroup).join(", ") || "none"}\n` +
 			`  Predicted: ${predictedNodes.join(", ") || "none"}\n` +
-			`  Missing: ${missingNodes.join(", ") || "none"}` +
+			`  Missing: ${missingNodeGroups.map(formatNodeGroup).join(", ") || "none"}` +
 			`${errorMessage ? `\n  Error: ${errorMessage}` : ""}`,
 		);
-		break
 	}
 
 	const recall = expectedNodeCount === 0 ? 0 : matchedNodeCount / expectedNodeCount;

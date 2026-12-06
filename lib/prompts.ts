@@ -10,6 +10,7 @@ Rules for predicting nodes:
 - Always include exactly ONE trigger node (e.g. "Schedule Trigger", "Webhook", "Email Trigger").
 - Do NOT predict infrastructure/utility nodes: Error Trigger, No Op, Stop And Error, Execute Workflow. Error handling strategy is decided by the workflow generator.
 - Use standard n8n display names exactly (e.g. "Webhook", "Google Sheets", "Gmail", "Slack", "OpenAI").
+- For app events, use the app's dedicated trigger node (e.g. "Gmail Trigger" for incoming Gmail emails), not its action node. If both are needed, include both (e.g. "Gmail Trigger" and "Gmail").
 - If the intent requires ANY node to receive data from BOTH branches of a conditional 
   (e.g. "always notify X regardless of condition"), predict a "Merge" node.
 
@@ -32,6 +33,7 @@ Rules for predictedNodes:
 - Include nodes already in the workflow that remain unchanged
 - Include new nodes being added
 - Include modified nodes
+- If a downstream node must receive data from both outputs of an "If" node, include a "Merge" node before it. A shared action placed before the "If" does not require a merge.
 - Same blacklist applies: no Error Trigger, No Op, Stop And Error
 `;
 

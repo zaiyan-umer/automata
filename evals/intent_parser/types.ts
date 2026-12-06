@@ -9,6 +9,7 @@ export type ParserEvalConfig = z.infer<typeof ParserEvalConfigSchema>;
 
 const ParserEvalPredictionSchema = z.object({
   predictedNodes: z.array(z.string()),
+  acceptableNodeAlternatives: z.array(z.array(z.string().min(1)).min(1)).optional(),
 });
 
 export type ParserEvalPrediction = z.infer<typeof ParserEvalPredictionSchema>
