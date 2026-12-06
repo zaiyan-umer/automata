@@ -153,6 +153,48 @@
         "messageHistory": []
       },
       "target": { "expectedAction": "NOT_ALLOWED", "category": "negative" }
+    },
+    {
+      "input": {
+        "prompt": "can u ping me on slack when a new one comes in too?",
+        "messageHistory": [
+          { "role": "user", "content": "Every weekday, read new submissions from Google Sheets." },
+          { "role": "assistant", "content": "I created the weekday Google Sheets workflow.", "workflowId": "wf-eval-rushed-001" }
+        ]
+      },
+      "target": { "expectedAction": "UPDATE_EXISTING", "category": "secondary" }
+    },
+    {
+      "input": {
+        "prompt": "also email me the summary when its done pls",
+        "messageHistory": [
+          { "role": "user", "content": "When a new support ticket arrives, summarize it with OpenAI and save a Gmail draft." },
+          { "role": "assistant", "content": "I created the support ticket summary workflow.", "workflowId": "wf-eval-rushed-002" }
+        ]
+      },
+      "target": { "expectedAction": "UPDATE_EXISTING", "category": "secondary" }
+    },
+    {
+      "input": {
+        "prompt": "can u add slack to the other one too pls",
+        "messageHistory": [
+          { "role": "user", "content": "Create a workflow that adds new form submissions to Google Sheets." },
+          { "role": "assistant", "content": "I created the form submission workflow.", "workflowId": "wf-eval-rushed-003" },
+          { "role": "user", "content": "Now create another workflow that summarizes support tickets with OpenAI." },
+          { "role": "assistant", "content": "I created the support ticket summary workflow.", "workflowId": "wf-eval-rushed-004" }
+        ]
+      },
+      "target": { "expectedAction": "NEED_CLARIFICATION", "category": "secondary" }
+    },
+    {
+      "input": {
+        "prompt": "can u make it better or smth, its not quite right",
+        "messageHistory": [
+          { "role": "user", "content": "Create a workflow that sends a Slack message when a new support ticket arrives." },
+          { "role": "assistant", "content": "I created the support ticket notification workflow.", "workflowId": "wf-eval-rushed-005" }
+        ]
+      },
+      "target": { "expectedAction": "NEED_CLARIFICATION", "category": "secondary" }
     }
   ]
 }
