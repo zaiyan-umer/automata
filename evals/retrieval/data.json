@@ -4,7 +4,7 @@
     "temperature": 0,
     "similarityThreshold": 0.7,
     "minRecall": 0.7,
-    "limit": 2,
+    "limit": 3,
     "functionId": "retriever",
     "enableTelemetry": true
   },
