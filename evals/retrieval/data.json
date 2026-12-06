@@ -1,0 +1,122 @@
+{
+  "config": {
+    "model": "gemini-embedding-001",
+    "temperature": 0,
+    "similarityThreshold": 0.75,
+    "minRecall": 0.75,
+    "limit": 3,
+    "functionId": "retriever",
+    "enableTelemetry": true
+  },
+  "data": [
+    {
+      "input": {
+        "predictedNodes": ["Google Sheets"],
+        "intent": "Append each new form submission as a row in Google Sheets."
+      },
+      "target": {
+        "expected": [
+          { "nodeType": "n8n-nodes-base.googleSheets", "operation": "append" }
+        ],
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "predictedNodes": ["Google Sheets"],
+        "intent": "Update the matching Google Sheets row when a customer's status changes."
+      },
+      "target": {
+        "expected": [
+          { "nodeType": "n8n-nodes-base.googleSheets", "operation": "update" }
+        ],
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "predictedNodes": ["Postgres"],
+        "intent": "Run a SQL query in Postgres to look up an order by its ID."
+      },
+      "target": {
+        "expected": [
+          { "nodeType": "n8n-nodes-base.postgres", "operation": "executeQuery" }
+        ],
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "predictedNodes": ["Gmail"],
+        "intent": "Create a Gmail draft summarizing the latest support ticket."
+      },
+      "target": {
+        "expected": [
+          { "nodeType": "n8n-nodes-base.gmail", "operation": "create" }
+        ],
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "predictedNodes": ["Notion"],
+        "intent": "Retrieve all pages from Notion for a weekly digest."
+      },
+      "target": {
+        "expected": [
+          { "nodeType": "n8n-nodes-base.notion", "operation": "getAll" }
+        ],
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "predictedNodes": ["OpenAI"],
+        "intent": "Generate a concise response to a customer support message using OpenAI."
+      },
+      "target": {
+        "expected": [
+          { "nodeType": "@n8n/n8n-nodes-langchain.openAi", "operation": "generate" }
+        ],
+        "category": "golden"
+      }
+    },
+    {
+      "input": {
+        "predictedNodes": ["Slack"],
+        "intent": "Create a Slack channel named incident-reports."
+      },
+      "target": {
+        "expected": [
+          { "nodeType": "n8n-nodes-base.slack", "operation": "create" }
+        ],
+        "category": "secondary"
+      }
+    },
+    {
+      "input": {
+        "predictedNodes": ["Schedule Trigger", "Google Sheets"],
+        "intent": "Every weekday at 8 AM, append a row to Google Sheets with the daily report."
+      },
+      "target": {
+        "expected": [
+          { "nodeType": "n8n-nodes-base.scheduleTrigger" },
+          { "nodeType": "n8n-nodes-base.googleSheets", "operation": "append" }
+        ],
+        "category": "secondary"
+      }
+    },
+    {
+      "input": {
+        "predictedNodes": [],
+        "intent": "Make an HTTP GET request to the inventory API."
+      },
+      "target": {
+        "expected": [
+          { "nodeType": "n8n-nodes-base.httpRequest" }
+        ],
+        "category": "secondary"
+      }
+    }
+  ]
+}

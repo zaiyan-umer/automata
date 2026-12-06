@@ -3,7 +3,12 @@ import { nodeChunks } from "../../db/schema/node_chunks";
 import { cosineDistance, desc, gt, sql, and, eq } from "drizzle-orm";
 import { embed } from "ai";
 import { google } from "@ai-sdk/google";
+import { getTracer } from "@lmnr-ai/lmnr";
 import { MODEL_DEFAULTS } from '@/lib/config';
+import { initializeLaminar } from "@/lib/observability";
+import type { RetrieverOptionsType } from "@/lib/types";
+
+initializeLaminar();
 
 export type RetrievedChunk = {
   id: string;
@@ -23,16 +28,28 @@ export type RetrievedChunk = {
 export async function retrieveContext(
   nodes: string[],
   intent: string,
-  limit: number = 3,
-  threshold: number = 0.60
+  options: RetrieverOptionsType = {}
 ): Promise<RetrievedChunk[]> {
+  const {
+    model = MODEL_DEFAULTS.EMBEDDING,
+    functionId = "retriever",
+    enableTelemetry = true,
+    limit = 3,
+    similarityThreshold = 0.60,
+  } = options;
+
   // Combine intent and predicted nodes for a semantic search query
   const searchQuery = `Nodes: ${nodes.join(", ")}. Intent: ${intent}`;
 
   // 1. Generate embedding for the query
   const { embedding } = await embed({
-    model: google.embeddingModel(MODEL_DEFAULTS.EMBEDDING),
+    model: google.embeddingModel(model),
     value: searchQuery,
+    experimental_telemetry: {
+      isEnabled: enableTelemetry,
+      functionId,
+      tracer: getTracer(),
+    },
   });
 
   // 2. Calculate cosine similarity
@@ -59,7 +76,7 @@ export async function retrieveContext(
           similarity,
         })
         .from(nodeChunks)
-        .where(and(eq(nodeChunks.displayName, nodeType), gt(similarity, threshold)))
+        .where(and(eq(nodeChunks.displayName, nodeType), gt(similarity, similarityThreshold)))
         .orderBy((t) => desc(t.similarity))
         .limit(limit);
     });
@@ -80,7 +97,7 @@ export async function retrieveContext(
         similarity,
       })
       .from(nodeChunks)
-      .where(gt(similarity, threshold))
+      .where(gt(similarity, similarityThreshold))
       .orderBy((t) => desc(t.similarity))
       .limit(limit);
   }

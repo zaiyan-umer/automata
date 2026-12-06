@@ -33,3 +33,12 @@ export const ActionClassifierOptions = z.object({
   enableTelemetry: z.boolean().optional()
 })
 export type ClassifyActionOptions = z.infer<typeof ActionClassifierOptions>
+
+export const RetrieverOptions = z.object({
+  model: z.string().optional(),
+  functionId: z.string().optional(),
+  enableTelemetry: z.boolean().optional(),
+  limit: z.number().int().positive().optional(),
+  similarityThreshold: z.number().min(0).max(1).optional(),
+})
+export type RetrieverOptionsType = z.infer<typeof RetrieverOptions>
