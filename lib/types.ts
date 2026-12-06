@@ -1,13 +1,12 @@
 import {z} from 'zod'
 
-export const EvalDataCategories = z.enum(["golden", "secondary", "negative"])
-
 export const ActionClassifierActionSchema = z.enum([
   'CREATE_NEW',
   'UPDATE_EXISTING',
   'NEED_CLARIFICATION',
   'NOT_ALLOWED'
 ])
+export type ActionClassifierActionType = z.infer<typeof ActionClassifierActionSchema>
 
 export const ActionClassifierOutputSchema = z.object({
   actionType: ActionClassifierActionSchema,
@@ -34,31 +33,3 @@ export const ActionClassifierOptions = z.object({
   enableTelemetry: z.boolean().optional()
 })
 export type ClassifyActionOptions = z.infer<typeof ActionClassifierOptions>
-
-
-export const ClassifierEvalConfigSchema = ActionClassifierOptions
-  .extend({ threshold: z.number() })
-  .required();
-export type ClassifierEvalConfig = z.infer<typeof ClassifierEvalConfigSchema>
-
-
-export const ActionClassifierEvalTargetSchema = z.object({
-  expectedAction: ActionClassifierActionSchema,
-  category: EvalDataCategories
-})
-export type ActionClassifierEvalTarget = z.infer<typeof ActionClassifierEvalTargetSchema>
-
-
-export const ClassifierTestCaseSchema = z.object({
-  prompt: z.string(),
-  messageHistory: z.array(ActionClassifierHstoryMessageSchema),
-  target: ActionClassifierEvalTargetSchema,
-});
-export type ClassifierTestCase = z.infer<typeof ClassifierTestCaseSchema>
-
-
-export const ClassifierEvalDatasetSchema = z.object({
-  config: ClassifierEvalConfigSchema,
-  data: z.array(ClassifierTestCaseSchema),
-});
-export type ClassifierEvalDataset = z.infer<typeof ClassifierEvalDatasetSchema>

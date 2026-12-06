@@ -3,14 +3,18 @@ import { getTracer } from '@lmnr-ai/lmnr';
 import { generateObject, ModelMessage } from "ai";
 import { z } from "zod";
 import { INTENT_PARSER_PROMPT_CREATE, INTENT_PARSER_PROMPT_UPDATE } from "@/lib/prompts";
-import { ActionClassifierHistoryMessageType } from "@/lib/types";
+import { ActionClassifierActionType, ActionClassifierHistoryMessageType } from "@/lib/types";
 import { initializeLaminar } from "@/lib/observability";
 import { MODEL_DEFAULTS } from '@/lib/config';
 
 initializeLaminar();
 
-export async function parseIntent(userQuery: string, history: ActionClassifierHistoryMessageType[] = [],
-  actionType: 'CREATE_NEW' | 'UPDATE_EXISTING' = 'CREATE_NEW') {
+type ParseableActionType = Extract<
+  ActionClassifierActionType,
+  'CREATE_NEW' | 'UPDATE_EXISTING'
+>;
+
+export async function parseIntent(userQuery: string, actionType: ParseableActionType, history: ActionClassifierHistoryMessageType[] = []) {
   const { object } = await generateObject({
     model: google(MODEL_DEFAULTS.GENERAL),
     system: actionType === 'UPDATE_EXISTING'

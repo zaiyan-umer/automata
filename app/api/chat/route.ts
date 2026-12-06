@@ -67,8 +67,8 @@ export async function POST(req: Request) {
           sendEvent('thinking', { message: `Determined action: ${actionType.replace('_', ' ')}. ${classification.reason} Parsing required nodes...` });
           const { intent, predictedNodes, suggestedName } = await parseIntent(
             message,
-            actionType === 'UPDATE_EXISTING' ? history : [],
-            actionType
+            actionType,
+            actionType === 'UPDATE_EXISTING' ? history : []
           );
 
           sendEvent('thinking', { message: `Intent parsed successfully. Predicted nodes: ${predictedNodes.join(', ')}` });

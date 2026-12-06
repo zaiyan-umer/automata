@@ -1,7 +1,8 @@
 import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
-import { ActionClassifierHistoryMessageType, ActionClassifierOutputType, ClassifierEvalDatasetSchema } from "@/lib/types";
+import { ActionClassifierHistoryMessageType, ActionClassifierOutputType } from "@/lib/types";
+import { ClassifierEvalDatasetSchema } from "./types";
 import dataset from "./data.json" with { type: "json" };
 
 const { config, data } = ClassifierEvalDatasetSchema.parse(dataset);
@@ -14,7 +15,7 @@ async function main() {
   let errors = 0;
 
   for (const item of data) {
-    const history = item.messageHistory.map(m => ({
+    const history = item.input.messageHistory.map(m => ({
       role: m.role as "user" | "assistant",
       content: m.content,
       workflowId: m.workflowId
@@ -24,7 +25,7 @@ async function main() {
     let errorMessage: string | undefined;
     try {
       output = await classifyAction(
-        item.prompt,
+        item.input.prompt,
         history,
         { model, temperature, enableTelemetry }
       );
@@ -40,7 +41,7 @@ async function main() {
     if (pass) correct++;
     total++;
     
-    console.log(`${pass ? "✅" : "❌"} ${item.prompt.slice(0, 50)} → ${output?.actionType ?? "ERROR"} (expected: ${expected}; reason: ${output?.reason ?? "unavailable"})${errorMessage ? `: ${errorMessage}` : ""}`);
+    console.log(`${pass ? "✅" : "❌"} ${item.input.prompt.slice(0, 50)} → ${output?.actionType ?? "ERROR"} (expected: ${expected}; reason: ${output?.reason ?? "unavailable"})${errorMessage ? `: ${errorMessage}` : ""}`);
   }
 
   const accuracy = correct / total;
