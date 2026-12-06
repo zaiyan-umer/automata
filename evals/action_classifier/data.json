@@ -2,7 +2,7 @@
   "config": {
     "model": "gemini-3.1-flash-lite-preview",
     "temperature": 0,
-    "threshold": 0.85,
+    "minAccuracy": 0.85,
     "functionId": "action_classifier",
     "enableTelemetry": true
   },

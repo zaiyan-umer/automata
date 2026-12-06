@@ -6,7 +6,7 @@ import { ClassifierEvalDatasetSchema } from "./types";
 import dataset from "./data.json" with { type: "json" };
 
 const { config, data } = ClassifierEvalDatasetSchema.parse(dataset);
-const { model, temperature, threshold, enableTelemetry } = config;
+const { model, temperature, minAccuracy, enableTelemetry } = config;
 
 async function main() {
   const { classifyAction } = await import("@/services/pipeline/classifier");
@@ -48,8 +48,8 @@ async function main() {
   console.log(`\nAccuracy: ${(accuracy * 100).toFixed(1)}% (${correct}/${total})`);
   if (errors > 0) console.log(`Errors: ${errors}`);
   
-  if (accuracy < threshold) {
-    console.log(`FAIL: below ${(threshold * 100).toFixed(0)}% threshold`);
+  if (accuracy < minAccuracy) {
+    console.log(`FAIL: below ${(minAccuracy * 100).toFixed(0)}% minimum accuracy`);
     process.exit(1);
   }
 }
