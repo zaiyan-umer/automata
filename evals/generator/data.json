@@ -1,0 +1,81 @@
+{
+  "config": {
+    "model": "gemini-3.5-flash",
+    "temperature": 0,
+    "minAccuracy": 0.85,
+    "functionId": "workflow_generator",
+    "enableTelemetry": true
+  },
+  "data": [
+    {
+      "input": {
+        "prompt": "Create a workflow to add up my monthly expenses from the Google Sheets column 'amount' and, if the total is over $500, notify me via Slack.",
+        "intent": "Read the monthly expenses from Google Sheets, sum the amount column, and send a Slack notification when the total exceeds $500.",
+        "predictedNodes": ["Google Sheets", "Summarize", "If", "Slack"],
+        "retrievedContext": []
+      },
+      "target": {
+        "expectedWorkflow": {
+          "nodes": {
+            "readExpenses": {
+              "nodeType": "n8n-nodes-base.googleSheets",
+              "operation": "read"
+            },
+            "sumAmounts": {
+              "nodeType": ["n8n-nodes-base.summarize", "n8n-nodes-base.code"],
+              "field": "amount",
+              "aggregation": "sum"
+            },
+            "condition": {
+              "nodeType": "n8n-nodes-base.if",
+              "field": ["$json.sum_amount", "$json.total"],
+              "operator": "gt",
+              "value": 500
+            },
+            "notify": {
+              "nodeType": "n8n-nodes-base.slack",
+              "parameters": {
+                "select": "channel"
+              },
+              "notification": {
+                "textIncludes": ["500"]
+              }
+            }
+          },
+          "routes": [
+            {
+              "from": "readExpenses",
+              "output": 0,
+              "to": "sumAmounts",
+              "reachable": true
+            },
+            {
+              "from": "sumAmounts",
+              "output": 0,
+              "to": "condition",
+              "reachable": true
+
+            },
+            {
+              "from": "condition",
+              "output": 0,
+              "to": "notify",
+              "reachable": true
+            },
+            {
+              "from": "condition",
+              "output": 1,
+              "to": "notify",
+              "reachable": false
+            }
+          ]
+        },
+        "category": "golden"
+      }
+    }
+  ]
+}
+
+
+
+

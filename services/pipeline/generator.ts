@@ -3,7 +3,10 @@ import { getTracer } from '@lmnr-ai/lmnr';
 import { generateText } from "ai";
 import { WORKFLOW_GENERATOR_PROMPT } from "@/lib/prompts";
 import { RetrievedChunk } from "../pipeline/retriever";
+import { initializeLaminar } from "@/lib/observability";
 import { MODEL_DEFAULTS } from '@/lib/config';
+
+initializeLaminar();
 
 export async function generateWorkflow(message: string, intent: string, predictedNodes: string[], context: RetrievedChunk[], feedback?: string, previousWorkflow?: any, sendEvent?: (type: string, data: any) => void) {
   // Format the retrieved technical documentation for the LLM prompt
